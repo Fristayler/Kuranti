@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Отсчёт до Нового года 🎄</title>
+<style>
+  /* ---------- Comfortaa (локально, без внешних запросов) ---------- */
+  @font-face{
+    font-family:'Comfortaa';font-style:normal;font-weight:300 700;font-display:swap;
+    src:url('comfortaa-cyrillic.woff2') format('woff2');
+    unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+  }
+  @font-face{
+    font-family:'Comfortaa';font-style:normal;font-weight:300 700;font-display:swap;
+    src:url('comfortaa-latin-ext.woff2') format('woff2');
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  }
+  @font-face{
+    font-family:'Comfortaa';font-style:normal;font-weight:300 700;font-display:swap;
+    src:url('comfortaa-latin.woff2') format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  :root{
+    --gold:#ffd45e;
+    --gold-soft:#fff3c4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"Comfortaa","Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(1400px 900px at 50% -20%,#22345f 0%,#101a38 45%,#070b18 100%);
+    color:#fff;overflow:hidden;
+    user-select:none;
+  }
+
+  /* ---------- звёзды ---------- */
+  #stars{position:fixed;inset:0;z-index:1;pointer-events:none}
+  #stars i{
+    position:absolute;background:#fff;border-radius:50%;
+    width:var(--sz);height:var(--sz);opacity:.7;
+    animation:tw 3s ease-in-out infinite;
+  }
+  @keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.95;transform:scale(1.2)}}
+
+  /* ---------- фон: фото Спасской башни ---------- */
+  .bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:url('16b1fc85bbed24.webp') center/cover no-repeat;
+  }
+  .bg::after{
+    content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(120% 85% at 50% 45%, rgba(5,8,20,.72) 0%, rgba(5,8,20,.35) 45%, rgba(5,8,20,.15) 75%),
+      linear-gradient(180deg, rgba(5,8,20,.55) 0%, rgba(5,8,20,.1) 35%, rgba(5,8,20,.65) 100%);
+  }
+
+  /* ---------- снег и салют ---------- */
+  #snow{position:fixed;inset:0;z-index:2;pointer-events:none}
+  #fx{position:fixed;inset:0;z-index:5;pointer-events:none}
+
+  /* ---------- центральный блок ---------- */
+  .hud{
+    position:fixed;inset:0;z-index:3;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:20px;pointer-events:none;
+  }
+  .hud button{pointer-events:auto}
+
+  .label{
+    font-size:clamp(14px,2.2vw,20px);letter-spacing:.45em;text-transform:uppercase;
+    font-weight:700;
+    color:rgba(255,255,255,.85);text-shadow:0 0 14px rgba(255,212,94,.35);
+  }
+  .days{
+    margin-top:14px;padding:5px 16px;border-radius:999px;
+    border:1px solid rgba(255,212,94,.45);background:rgba(255,212,94,.08);
+    color:var(--gold);font-size:clamp(12px,2vw,16px);letter-spacing:.12em;
+  }
+
+  .clock{
+    display:flex;align-items:flex-start;justify-content:center;
+    gap:clamp(4px,1.6vw,20px);margin:clamp(10px,2.5vh,26px) 0;
+  }
+  .unit{display:flex;flex-direction:column;align-items:center}
+  .unit span{
+    font-family:"Arial Black","Segoe UI Black","Segoe UI",sans-serif;
+    font-size:clamp(54px,14.5vw,170px);font-weight:900;line-height:1;
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+    color:var(--gold-soft);
+    text-shadow:0 0 20px rgba(255,212,94,.55),0 0 70px rgba(255,170,40,.35),0 6px 0 rgba(0,0,0,.35);
+  }
+  .unit label{
+    margin-top:clamp(6px,1.4vh,14px);
+    font-size:clamp(9px,1.5vw,15px);letter-spacing:.34em;text-transform:uppercase;
+    color:rgba(255,255,255,.55);
+  }
+  .colon{
+    font-family:"Arial Black","Segoe UI Black",sans-serif;
+    font-size:clamp(38px,9.5vw,120px);font-weight:900;color:var(--gold);
+    line-height:1;transform:translateY(.02em);
+    animation:blink 1s steps(1) infinite;
+    text-shadow:0 0 24px rgba(255,212,94,.6);
+  }
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.18}}
+
+  .hint{
+    font-size:clamp(11px,1.7vw,15px);color:rgba(255,255,255,.5);letter-spacing:.18em;
+  }
+
+  /* ---------- поздравление ---------- */
+  .greet{
+    display:none;margin-top:clamp(8px,2vh,20px);
+    font-family:"Comfortaa","Arial Black","Segoe UI Black",sans-serif;
+    font-size:clamp(26px,6vw,64px);font-weight:700;
+    background:linear-gradient(180deg,#fff8dd,#ffd45e 55%,#ff9f43);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 26px rgba(255,190,70,.55));
+    animation:pop 1s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  .greet.on{display:block}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  /* ---------- кнопки ---------- */
+  .controls{display:flex;gap:14px;margin-top:clamp(14px,3vh,30px);flex-wrap:wrap;justify-content:center}
+  .controls button{
+    font-family:"Comfortaa","Segoe UI",Roboto,sans-serif;
+    font-size:clamp(12px,1.7vw,15px);font-weight:500;letter-spacing:.04em;
+    color:var(--gold-soft);
+    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.20);
+    border-radius:18px;padding:11px 22px;cursor:pointer;
+    box-shadow:0 4px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.22);
+    backdrop-filter:blur(8px);
+    transition:.25s ease;
+  }
+  .controls button:hover{
+    transform:translateY(-2px);
+    color:#fff;
+    background:linear-gradient(180deg, rgba(255,212,94,.22), rgba(255,212,94,.08));
+    border-color:rgba(255,212,94,.55);
+    box-shadow:0 8px 22px rgba(0,0,0,.32), 0 0 22px rgba(255,190,70,.28), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .controls button:active{transform:translateY(0);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+
+  /* ---------- тост ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,350%);
+    z-index:6;background:rgba(10,14,30,.92);border:1px solid rgba(255,212,94,.5);
+    color:var(--gold-soft);padding:12px 22px;border-radius:999px;
+    font-size:14px;transition:.45s;pointer-events:none;white-space:nowrap;
+  }
+  .toast.on{transform:translate(-50%,0)}
+
+  /* ---------- подсказка «разблокировать звук» ---------- */
+  .unlock{
+    margin-top:14px;padding:9px 20px;border-radius:18px;
+    font-size:clamp(12px,1.6vw,14px);font-weight:600;color:#1c1304;
+    background:linear-gradient(180deg,#ffe89a,#ffd45e);
+    box-shadow:0 6px 20px rgba(0,0,0,.3);
+    animation:pulse 1.8s ease-out infinite;
+    transition:opacity .45s, transform .45s;
+    pointer-events:none;
+  }
+  .unlock.ok{background:linear-gradient(180deg,#c8f7d4,#7fe0a0);animation:none}
+  .unlock.off{opacity:0;transform:translateY(8px) scale(.94)}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,212,94,.6),0 6px 20px rgba(0,0,0,.3)}
+    70%{box-shadow:0 0 0 16px rgba(255,212,94,0),0 6px 20px rgba(0,0,0,.3)}
+    100%{box-shadow:0 0 0 0 rgba(255,212,94,0),0 6px 20px rgba(0,0,0,.3)}
+  }
+
+  @media (max-height:560px){
+    .tower{height:34vh;opacity:.7}
+    .unit label{letter-spacing:.2em}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div id="stars"></div>
+
+<canvas id="snow"></canvas>
+
+<div class="hud">
+  <div class="label" id="label">До Нового года осталось</div>
+  <div class="days" id="days">—</div>
+
+  <div class="clock">
+    <div class="unit"><span id="hh">00</span><label>часов</label></div>
+    <div class="colon">:</div>
+    <div class="unit"><span id="mm">00</span><label>минут</label></div>
+    <div class="colon">:</div>
+    <div class="unit"><span id="ss">00</span><label>секунд</label></div>
+  </div>
+
+  <div class="greet" id="greet">🎄 С Новым годом! 🎄</div>
+
+  <div class="hint">Москва · Спасская башня · МСК (UTC+3)</div>
+
+  <div class="controls">
+    <button id="soundBtn">🔔 Звук курантов: вкл.</button>
+    <button id="fireBtn">🎆 Запустить салют</button>
+  </div>
+  <div class="unlock" id="unlockHint">🔊 Нажмите в любом месте — включить звук курантов</div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<audio id="chimes" src="zvuki-boy-kurantov-vmeste-s-bashney.mp3" preload="auto"></audio>
+<audio id="song" src="Дискотека Авария - Новый Год к нам мчится.mp3" preload="auto" loop></audio>
+
+<div class="toast" id="toast">🔔 Нажмите включить звук, чтобы услышать куранты</div>
+
+<script>
+(function(){
+  "use strict";
+  var MSK = 3 * 3600 * 1000; // Москва = UTC+3 всегда
+
+  /* ================= звёзды ================= */
+  var starsBox = document.getElementById('stars');
+  for (var i = 0; i < 140; i++){
+    var s = document.createElement('i');
+    s.style.left = (Math.random()*100).toFixed(2) + '%';
+    s.style.top  = (Math.random()*75).toFixed(2) + '%';
+    s.style.setProperty('--sz', (Math.random()*2 + 1).toFixed(1) + 'px');
+    s.style.animationDelay = (Math.random()*3).toFixed(2) + 's';
+    starsBox.appendChild(s);
+  }
+
+  /* ================= отсчёт ================= */
+  function targetTime(){
+    var now = Date.now();
+    var y = new Date(now + MSK).getUTCFullYear();
+    var tt = Date.UTC(y, 0, 1) - MSK;           // 1 января 00:00 по Москве
+    if (now >= tt) tt = Date.UTC(y + 1, 0, 1) - MSK;
+    return tt;
+  }
+
+  var hh = document.getElementById('hh'),
+      mm = document.getElementById('mm'),
+      ss = document.getElementById('ss'),
+      daysEl = document.getElementById('days'),
+      label = document.getElementById('label'),
+      greet = document.getElementById('greet');
+
+  function plural(n){
+    var d = n % 10, dd = n % 100;
+    if (d === 1 && dd !== 11) return 'день';
+    if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return 'дня';
+    return 'дней';
+  }
+  function p2(n){ return n < 10 ? '0' + n : '' + n; }
+
+  var nyFired = false;
+  function tick(){
+    if (nyFired){ // после наступления Нового года держим 00:00:00
+      hh.textContent = '00'; mm.textContent = '00'; ss.textContent = '00';
+      return;
+    }
+    var diff = targetTime() - Date.now();
+    if (diff <= 0){
+      if (!nyFired){ nyFired = true; onNewYear(); }
+      hh.textContent = '00'; mm.textContent = '00'; ss.textContent = '00';
+      daysEl.textContent = 'с Новым годом! 🎉';
+      return;
+    }
+    var d = Math.floor(diff / 86400000),
+        h = Math.floor(diff / 3600000) % 24,
+        m = Math.floor(diff / 60000) % 60,
+        s = Math.floor(diff / 1000) % 60;
+    hh.textContent = p2(h); mm.textContent = p2(m); ss.textContent = p2(s);
+    if (d > 0)      daysEl.textContent = d + ' ' + plural(d);
+    else if (h > 0) daysEl.textContent = 'осталось меньше суток!';
+    else if (m > 0) daysEl.textContent = 'финальный час!';
+    else            daysEl.textContent = 'финальные секунды!';
+  }
+  setInterval(tick, 100);
+  tick();
+
+  /* ================= звук: куранты из mp3 ================= */
+  var chimesEl = document.getElementById('chimes');
+  var songEl = document.getElementById('song');
+  var synthFallback = false; // синтез, если mp3 не загрузился
+  chimesEl.addEventListener('error', function(){ synthFallback = true; });
+  var actx = null, soundOn = true, noiseBuf = null;
+  function audio(){
+    if (!actx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      actx = new AC();
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function bell(freq, when, dur, vol){
+    var c = audio(); if (!c) return;
+    var partials = [[1,1],[2.0,0.35],[2.76,0.25],[5.4,0.08]];
+    partials.forEach(function(p){
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq * p[0];
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(vol * p[1], when + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(when); o.stop(when + dur + 0.1);
+    });
+  }
+  function gong(when, vol){ // низкий удар в колокол
+    var c = audio(); if (!c) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(160, when);
+    o.frequency.exponentialRampToValueAtTime(70, when + 1.4);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(vol, when + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 3.2);
+    o.connect(g); g.connect(c.destination);
+    o.start(when); o.stop(when + 3.4);
+  }
+  function synthChimes(){
+    var c = audio(); if (!c) return;
+    var t0 = c.currentTime + 0.15;
+    var melody = [659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33]; // мелодия курантов (упрощ.)
+    melody.forEach(function(f, i){ bell(f, t0 + i*0.3, 1.8, 0.22); });
+    var start = t0 + melody.length*0.3 + 0.45;
+    for (var i = 0; i < 12; i++){            // 12 ударов
+      var w = start + i * 1.0;
+      bell(i % 2 ? 659.25 : 523.25, w, 3.2, 0.30);
+      gong(w, 0.35);
+    }
+    if (c.state !== 'running') toast();
+  }
+  function playSong(){
+    if (!soundOn || !songEl) return;
+    try { songEl.currentTime = 0; } catch(e){}
+    var p = songEl.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+  chimesEl.addEventListener('ended', playSong);   // песня — сразу после боя курантов
+  function playChimes(){
+    if (!soundOn) return;
+    if (synthFallback || !chimesEl.play){ synthChimes(); setTimeout(playSong, 16000); return; }
+    try { chimesEl.currentTime = 0; } catch(e){}
+    var p = chimesEl.play();
+    if (p && p.catch) p.catch(function(){ synthChimes(); setTimeout(playSong, 16000); toast(); });
+  }
+  function boom(vol){
+    if (!soundOn) return;
+    var c = audio(); if (!c) return;
+    if (!noiseBuf){
+      noiseBuf = c.createBuffer(1, c.sampleRate * 0.6, c.sampleRate);
+      var data = noiseBuf.getChannelData(0);
+      for (var i = 0; i < data.length; i++) data[i] = Math.random()*2 - 1;
+    }
+    var src = c.createBufferSource(); src.buffer = noiseBuf;
+    var f = c.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(1800, c.currentTime);
+    f.frequency.exponentialRampToValueAtTime(240, c.currentTime + 0.5);
+    var g = c.createGain();
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.55);
+    src.connect(f); f.connect(g); g.connect(c.destination);
+    src.start();
+  }
+
+  var toastEl = document.getElementById('toast'), toastTimer = null;
+  function toast(){
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 6000);
+  }
+
+  var soundBtn = document.getElementById('soundBtn');
+  function renderSoundBtn(){
+    soundBtn.textContent = soundOn ? '🔔 Звук курантов: вкл.' : '🔕 Звук курантов: выкл.';
+  }
+  // «прогрев» медиа-элементов во время жеста: браузер разрешает им звук в 00:00
+  var unlocked = false, warmed = false;
+  function warmMedia(){
+    if (warmed) return;
+    warmed = true;
+    [chimesEl, songEl].forEach(function(el){
+      if (!el) return;
+      try {
+        el.muted = true;
+        var p = el.play();
+        var done = function(){ try { el.pause(); el.currentTime = 0; } catch(e){} el.muted = false; };
+        if (p && p.then) p.then(done).catch(function(){ try { el.pause(); } catch(e){} el.muted = false; });
+        else done();
+      } catch(e){ try { el.muted = false; } catch(e2){} }
+    });
+  }
+  function unlockAudio(){
+    if (unlocked) return;
+    unlocked = true;
+    if (soundOn){ audio(); warmMedia(); }
+    var hint = document.getElementById('unlockHint');
+    if (hint){
+      hint.textContent = soundOn ? '✓ Звук включён' : '✓ Готово';
+      hint.classList.add('ok');
+      setTimeout(function(){ hint.classList.add('off'); }, 900);
+      setTimeout(function(){ if (hint.parentNode) hint.parentNode.removeChild(hint); }, 1500);
+    }
+  }
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    document.addEventListener(ev, unlockAudio, {passive:true});
+  });
+
+  soundBtn.addEventListener('click', function(){
+    soundOn = !soundOn;
+    if (soundOn){ audio(); warmMedia(); }
+    else {
+      if (chimesEl && !chimesEl.paused) chimesEl.pause();
+      if (songEl && !songEl.paused) songEl.pause();
+    }
+    renderSoundBtn();
+  });
+  renderSoundBtn();
+
+  /* ================= сног ================= */
+  var snowC = document.getElementById('snow'), sc = snowC.getContext('2d');
+  var flakes = [];
+  function sizeSnow(){
+    snowC.width = innerWidth; snowC.height = innerHeight;
+    flakes = [];
+    var n = Math.round(innerWidth / 9);
+    for (var i = 0; i < n; i++){
+      flakes.push({
+        x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+        r: Math.random()*2.4 + 0.8, vy: Math.random()*0.7 + 0.25,
+        sway: Math.random()*0.6 + 0.15, ph: Math.random()*Math.PI*2
+      });
+    }
+  }
+  function drawSnow(){
+    sc.clearRect(0, 0, snowC.width, snowC.height);
+    sc.fillStyle = 'rgba(255,255,255,.85)';
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+      f.y += f.vy; f.ph += 0.01;
+      f.x += Math.sin(f.ph) * f.sway;
+      if (f.y > snowC.height + 5){ f.y = -5; f.x = Math.random()*snowC.width; }
+      if (f.x > snowC.width + 5) f.x = -5;
+      if (f.x < -5) f.x = snowC.width + 5;
+      sc.globalAlpha = 0.25 + f.r/4;
+      sc.beginPath(); sc.arc(f.x, f.y, f.r, 0, 6.283); sc.fill();
+    }
+    sc.globalAlpha = 1;
+  }
+
+  /* ================= салют ================= */
+  var fxC = document.getElementById('fx'), fx = fxC.getContext('2d');
+  var rockets = [], sparks = [];
+  var COLORS = ['#ffd45e','#ff5f7e','#7cf6c1','#7db8ff','#c99bff','#fff3c4','#ff9f43'];
+  var showStart = 0, showUntil = 0, lastLaunch = 0;
+
+  function sizeFx(){ fxC.width = innerWidth; fxC.height = innerHeight; }
+
+  function launchRocket(x, y){
+    rockets.push({
+      x: x != null ? x : innerWidth * (0.12 + Math.random()*0.76),
+      y: y != null ? y : innerHeight + 10,
+      vx: (Math.random()-0.5) * 1.6,
+      vy: -(Math.random()*3 + 9),
+      target: innerHeight * (0.14 + Math.random()*0.34),
+      color: COLORS[Math.floor(Math.random()*COLORS.length)]
+    });
+  }
+
+  function burst(x, y, color, count){
+    count = count || 70;
+    var ring = Math.random() < 0.35;
+    for (var i = 0; i < count; i++){
+      var a, sp;
+      if (ring){ a = (i/count) * 6.283; sp = 4.6 + Math.random()*0.8; }
+      else { a = Math.random()*6.283; sp = Math.random()*5.2 + 1.2; }
+      sparks.push({
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(a)*sp, vy: Math.sin(a)*sp,
+        life: 1, decay: 0.008 + Math.random()*0.012,
+        color: color, r: Math.random()*2 + 1.4
+      });
+    }
+    // вспышка
+    sparks.push({x:x, y:y, px:x, py:y, vx:0, vy:0, life:1, decay:0.07, color:'#ffffff', r:44, flash:true});
+    boom(0.10 + Math.random()*0.08);
+  }
+
+  function drawFx(){
+    fx.clearRect(0, 0, fxC.width, fxC.height);
+    fx.globalCompositeOperation = 'lighter';
+
+    for (var i = rockets.length - 1; i >= 0; i--){
+      var r = rockets[i];
+      r.x += r.vx; r.y += r.vy; r.vy += 0.13;
+      fx.fillStyle = 'rgba(255,230,160,.9)';
+      fx.beginPath(); fx.arc(r.x, r.y, 2.4, 0, 6.283); fx.fill();
+      fx.strokeStyle = 'rgba(255,180,80,.45)'; fx.lineWidth = 2;
+      fx.beginPath(); fx.moveTo(r.x, r.y); fx.lineTo(r.x - r.vx*3, r.y - r.vy*3); fx.stroke();
+      if (r.vy >= 0 || r.y <= r.target){
+        burst(r.x, r.y, r.color, 70 + Math.floor(Math.random()*30));
+        rockets.splice(i, 1);
+      }
+    }
+
+    for (var j = sparks.length - 1; j >= 0; j--){
+      var p = sparks[j];
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx; p.y += p.vy;
+      p.vy += p.flash ? 0 : 0.035;
+      p.vx *= 0.985; p.vy *= 0.985;
+      p.life -= p.decay;
+      if (p.life <= 0){ sparks.splice(j, 1); continue; }
+      fx.globalAlpha = Math.max(p.life, 0);
+      if (p.flash){
+        var g = fx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, 'rgba(255,255,255,.9)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        fx.fillStyle = g;
+        fx.beginPath(); fx.arc(p.x, p.y, p.r * (2 - p.life), 0, 6.283); fx.fill();
+      } else {
+        fx.strokeStyle = p.color; fx.lineWidth = p.r;
+        fx.lineCap = 'round';
+        fx.beginPath(); fx.moveTo(p.px, p.py); fx.lineTo(p.x, p.y); fx.stroke();
+      }
+    }
+    fx.globalAlpha = 1;
+    fx.globalCompositeOperation = 'source-over';
+  }
+
+  function startShow(ms){
+    showStart = Date.now();
+    showUntil = showStart + ms;
+    lastLaunch = 0;
+  }
+  function showTick(now){
+    if (now >= showUntil) return;
+    var heavy = (now - showStart) < 90000;           // первые 90 сек — густо
+    var gap = heavy ? 320 : 1500;
+    if (now - lastLaunch > gap){
+      lastLaunch = now;
+      launchRocket();
+      if (heavy && Math.random() < 0.45) launchRocket();
+    }
+  }
+
+  document.getElementById('fireBtn').addEventListener('click', function(){
+    audio();
+    startShow(9000);
+  });
+
+  /* ================= момент Нового года ================= */
+  function onNewYear(){
+    label.textContent = 'С Новым годом!';
+    greet.classList.add('on');
+    startShow(150000);                 // 2.5 минуты активного салюта
+    if (soundOn) playChimes(); else toast();
+  }
+
+  // Демо: показать, что произойдёт в 00:00 (вызвать из консоли: __demoNewYear())
+  window.__demoNewYear = function(){
+    if (nyFired) return;
+    nyFired = true;
+    hh.textContent = '00'; mm.textContent = '00'; ss.textContent = '00';
+    daysEl.textContent = 'с Новым годом! 🎉';
+    onNewYear();
+  };
+
+  /* ================= главный цикл ================= */
+  function frame(){
+    var now = Date.now();
+    drawSnow();
+    drawFx();
+    showTick(now);
+    requestAnimationFrame(frame);
+  }
+
+  function resize(){ sizeSnow(); sizeFx(); }
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
